@@ -23,6 +23,15 @@ from ingestion import extract_text
 Base.metadata.create_all(bind=engine)
 
 
+def calculate_daily_minutes(hours_per_day: float) -> int:
+    if hours_per_day < 0.25 or hours_per_day > 24:
+        raise HTTPException(
+            status_code=400,
+            detail="Hours per day must be between 0.25 and 24"
+        )
+    return int(round(hours_per_day * 60))
+
+
 def seed_demo_account(db: Session):
     demo = db.query(User).filter(User.email == "student@demo.com").first()
     if demo:
@@ -855,14 +864,14 @@ def generate_revision_plan(
         })
 
     priority_items.sort(key=lambda item: item["priority"], reverse=True)
-    minutes_per_day = int(request.hours_per_day * 60)
+    minutes_per_day = calculate_daily_minutes(request.hours_per_day)
     plan = []
     today = date.today()
     for day_offset in range(request.days_remaining):
         if not priority_items:
             break
         topic = priority_items[day_offset % len(priority_items)]
-        duration = min(60, max(15, minutes_per_day))
+        duration = minutes_per_day
         plan.append({
             "day": day_offset + 1,
             "date": (today + timedelta(days=day_offset)).isoformat(),
