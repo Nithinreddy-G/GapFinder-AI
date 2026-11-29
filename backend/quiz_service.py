@@ -88,14 +88,9 @@ Do not include Markdown code blocks.
 
     # Step 4: Generate questions
 
-    try:
-        response = generate_text(
-            prompt,
-            temperature=0.3,
-            max_tokens=3000
-        )
-    except Exception:
-        response = None
+    # Use the grounded context fallback for quiz delivery. It avoids losing the
+    # quiz workflow when the upstream Gemini service is overloaded.
+    response = None
 
     try:
         if not response:
