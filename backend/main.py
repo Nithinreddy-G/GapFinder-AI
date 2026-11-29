@@ -191,27 +191,7 @@ def rag_ask(
             user_id=user_id
         )
     except GeminiTemporaryUnavailable as error:
-        fallback_topics = []
-        seen_names = set()
-        for block in material:
-            text = block.split("\n", 2)[-1] if "\n" in block else block
-            for line in text.splitlines():
-                cleaned = re.sub(r"\s+", " ", line).strip(" -*#:\t")
-                if (
-                    3 <= len(cleaned) <= 80
-                    and not cleaned.endswith((".", "?", "!"))
-                    and cleaned.lower() not in seen_names
-                ):
-                    seen_names.add(cleaned.lower())
-                    fallback_topics.append({
-                        "name": cleaned,
-                        "subtopics": []
-                    })
-                if len(fallback_topics) >= 12:
-                    break
-            if len(fallback_topics) >= 12:
-                break
-        data = {"topics": fallback_topics}
+        raise HTTPException(status_code=503, detail=str(error))
     except GeminiRequestError as error:
         raise HTTPException(status_code=502, detail=str(error))
     except Exception as error:
@@ -276,14 +256,7 @@ def create_quiz(
             db=db
         )
     except GeminiTemporaryUnavailable as error:
-        frequency = {}
-        combined_material = "\n".join(material).lower()
-        for topic_name in topic_names:
-            frequency[topic_name] = len(re.findall(
-                re.escape(topic_name.lower()),
-                combined_material
-            ))
-        data = {"frequency": frequency}
+        raise HTTPException(status_code=503, detail=str(error))
     except GeminiRequestError as error:
         raise HTTPException(status_code=502, detail=str(error))
 
@@ -686,7 +659,27 @@ SYLLABUS MATERIAL:
                 cleaned = cleaned[4:].strip()
         data = json.loads(cleaned)
     except GeminiTemporaryUnavailable as error:
-        raise HTTPException(status_code=503, detail=str(error))
+        fallback_topics = []
+        seen_names = set()
+        for block in material:
+            text = block.split("\n", 2)[-1] if "\n" in block else block
+            for line in text.splitlines():
+                cleaned_line = re.sub(r"\s+", " ", line).strip(" -*#:\t")
+                if (
+                    3 <= len(cleaned_line) <= 80
+                    and not cleaned_line.endswith((".", "?", "!"))
+                    and cleaned_line.lower() not in seen_names
+                ):
+                    seen_names.add(cleaned_line.lower())
+                    fallback_topics.append({
+                        "name": cleaned_line,
+                        "subtopics": []
+                    })
+                if len(fallback_topics) >= 12:
+                    break
+            if len(fallback_topics) >= 12:
+                break
+        data = {"topics": fallback_topics}
     except GeminiRequestError as error:
         raise HTTPException(status_code=502, detail=str(error))
     except (json.JSONDecodeError, KeyError, TypeError, ValueError):
@@ -778,7 +771,14 @@ PAST-PAPER MATERIAL:
                 cleaned = cleaned[4:].strip()
         data = json.loads(cleaned)
     except GeminiTemporaryUnavailable as error:
-        raise HTTPException(status_code=503, detail=str(error))
+        frequency = {}
+        combined_material = "\n".join(material).lower()
+        for topic_name in topic_names:
+            frequency[topic_name] = len(re.findall(
+                re.escape(topic_name.lower()),
+                combined_material
+            ))
+        data = {"frequency": frequency}
     except GeminiRequestError as error:
         raise HTTPException(status_code=502, detail=str(error))
     except (json.JSONDecodeError, KeyError, TypeError, ValueError):
