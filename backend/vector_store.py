@@ -25,6 +25,12 @@ class LightweightEmbeddingFunction:
     def get_config(self):
         return {"dimension": 384}
 
+    def embed_query(self, input):
+        return self.__call__(input)
+
+    def embed_documents(self, input):
+        return self.__call__(input)
+
     def __call__(self, input):
         embeddings = []
         for text in input:
