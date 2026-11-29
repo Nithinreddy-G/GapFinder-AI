@@ -1,4 +1,7 @@
 import chromadb
+import hashlib
+import math
+import re
 from pathlib import Path
 
 # Project storage directory
@@ -6,6 +9,33 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 CHROMA_DIR = BASE_DIR / "storage" / "chroma_db"
 
 CHROMA_DIR.mkdir(parents=True, exist_ok=True)
+
+
+class LightweightEmbeddingFunction:
+    """Deterministic local embeddings for low-memory deployments."""
+
+    def __call__(self, input):
+        embeddings = []
+        for text in input:
+            vector = [0.0] * 384
+            normalized = re.findall(r"[A-Za-z0-9]+", str(text).lower())
+            terms = normalized + [
+                f"{normalized[i]}_{normalized[i + 1]}"
+                for i in range(len(normalized) - 1)
+            ]
+            if not terms:
+                embeddings.append(vector)
+                continue
+            for term in terms:
+                digest = hashlib.sha256(term.encode("utf-8")).digest()
+                index = int.from_bytes(digest[:2], "big") % len(vector)
+                sign = 1.0 if digest[2] % 2 == 0 else -1.0
+                vector[index] += sign
+            magnitude = math.sqrt(sum(value * value for value in vector))
+            if magnitude:
+                vector = [value / magnitude for value in vector]
+            embeddings.append(vector)
+        return embeddings
 
 # Persistent ChromaDB client
 client = chromadb.PersistentClient(
@@ -15,7 +45,8 @@ client = chromadb.PersistentClient(
 # Create collection
 collection = client.get_or_create_collection(
     name="gapfinder_documents",
-    metadata={"hnsw:space": "cosine"}
+    metadata={"hnsw:space": "cosine"},
+    embedding_function=LightweightEmbeddingFunction()
 )
 
 
