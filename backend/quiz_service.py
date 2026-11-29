@@ -1,4 +1,5 @@
 import json
+import re
 
 from sqlalchemy.orm import Session
 
@@ -87,13 +88,18 @@ Do not include Markdown code blocks.
 
     # Step 4: Generate questions
 
-    response = generate_text(
-        prompt,
-        temperature=0.3,
-        max_tokens=3000
-    )
+    try:
+        response = generate_text(
+            prompt,
+            temperature=0.3,
+            max_tokens=3000
+        )
+    except Exception:
+        response = None
 
     try:
+        if not response:
+            raise ValueError("Use context fallback")
 
         cleaned_response = response.strip()
         if cleaned_response.startswith("```"):
@@ -145,11 +151,49 @@ Do not include Markdown code blocks.
             question["page"] = source["page"]
 
     except (json.JSONDecodeError, KeyError, ValueError, TypeError):
+        questions = []
+        available_chunks = [
+            source for source in source_material
+            if source["content"].strip()
+        ]
+        for index in range(num_questions):
+            source = available_chunks[index % len(available_chunks)]
+            sentences = [
+                re.sub(r"\s+", " ", sentence).strip()
+                for sentence in re.split(r"(?<=[.!?])\s+", source["content"])
+                if len(re.sub(r"\s+", " ", sentence).strip()) >= 20
+            ]
+            if not sentences:
+                sentences = [re.sub(r"\s+", " ", source["content"]).strip()]
 
-        return {
-            "message": "Quiz generation failed. Please try again.",
-            "questions": []
-        }
+            correct_text = sentences[index % len(sentences)]
+            distractors = [
+                "This statement is not provided in the uploaded material.",
+                "The uploaded material does not support this statement.",
+                "The source does not make this claim."
+            ]
+            option_texts = [correct_text] + distractors
+            option_texts = option_texts[:4]
+
+            questions.append({
+                "question": "Which statement is supported by the uploaded material?",
+                "options": {
+                    "A": option_texts[0],
+                    "B": option_texts[1],
+                    "C": option_texts[2],
+                    "D": option_texts[3]
+                },
+                "correct_answer": "A",
+                "explanation": (
+                    f"The statement is taken directly from {source['source']} "
+                    f"on page {source['page']}."
+                ),
+                "difficulty": "Easy",
+                "topic": topic if topic else "General",
+                "source_index": source["source_index"],
+                "source": source["source"],
+                "page": source["page"]
+            })
 
     # Step 5: Save quiz in database
 

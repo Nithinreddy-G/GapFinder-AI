@@ -1,4 +1,8 @@
-from gemini_service import generate_answer
+from gemini_service import (
+    generate_answer,
+    GeminiTemporaryUnavailable,
+    GeminiRequestError
+)
 from vector_store import retrieve_chunks
 
 
@@ -51,10 +55,23 @@ def generate_rag_response(question, user_id):
         }
 
     # Step 2: Generate answer using Gemini
-    answer = generate_answer(
-        question,
-        retrieved_chunks
-    )
+    try:
+        answer = generate_answer(
+            question,
+            retrieved_chunks
+        )
+    except (GeminiTemporaryUnavailable, GeminiRequestError):
+        excerpts = []
+        for chunk in retrieved_chunks[:3]:
+            excerpts.append(
+                f"{chunk['content'].strip()[:500]} "
+                f"(Source: {chunk['source']}, page {chunk['page_number']})"
+            )
+        answer = (
+            "The AI model is temporarily unavailable. "
+            "The closest relevant text in the uploaded material is:\n\n"
+            + "\n\n".join(excerpts)
+        )
 
     # Step 3: Prepare citations from retrieved metadata
     sources = []
