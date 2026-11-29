@@ -14,6 +14,17 @@ CHROMA_DIR.mkdir(parents=True, exist_ok=True)
 class LightweightEmbeddingFunction:
     """Deterministic local embeddings for low-memory deployments."""
 
+    @staticmethod
+    def name():
+        return "lightweight_hash_embedding"
+
+    @staticmethod
+    def build_from_config(config):
+        return LightweightEmbeddingFunction()
+
+    def get_config(self):
+        return {"dimension": 384}
+
     def __call__(self, input):
         embeddings = []
         for text in input:
@@ -44,7 +55,7 @@ client = chromadb.PersistentClient(
 
 # Create collection
 collection = client.get_or_create_collection(
-    name="gapfinder_documents",
+    name="gapfinder_documents_lightweight_v2",
     metadata={"hnsw:space": "cosine"},
     embedding_function=LightweightEmbeddingFunction()
 )
