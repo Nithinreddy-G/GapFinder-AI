@@ -650,43 +650,27 @@ Return valid JSON only:
 SYLLABUS MATERIAL:
 {context}
 """
-    try:
-        response = generate_text(prompt, temperature=0.1, max_tokens=2000)
-        cleaned = response.strip()
-        if cleaned.startswith("```"):
-            cleaned = cleaned.strip("`")
-            if cleaned.lower().startswith("json"):
-                cleaned = cleaned[4:].strip()
-        data = json.loads(cleaned)
-    except GeminiTemporaryUnavailable as error:
-        fallback_topics = []
-        seen_names = set()
-        for block in material:
-            text = block.split("\n", 2)[-1] if "\n" in block else block
-            for line in text.splitlines():
-                cleaned_line = re.sub(r"\s+", " ", line).strip(" -*#:\t")
-                if (
-                    3 <= len(cleaned_line) <= 80
-                    and not cleaned_line.endswith((".", "?", "!"))
-                    and cleaned_line.lower() not in seen_names
-                ):
-                    seen_names.add(cleaned_line.lower())
-                    fallback_topics.append({
-                        "name": cleaned_line,
-                        "subtopics": []
-                    })
-                if len(fallback_topics) >= 12:
-                    break
+    fallback_topics = []
+    seen_names = set()
+    for block in material:
+        text = block.split("\n", 2)[-1] if "\n" in block else block
+        for line in text.splitlines():
+            cleaned_line = re.sub(r"\s+", " ", line).strip(" -*#:\t")
+            if (
+                3 <= len(cleaned_line) <= 80
+                and not cleaned_line.endswith((".", "?", "!"))
+                and cleaned_line.lower() not in seen_names
+            ):
+                seen_names.add(cleaned_line.lower())
+                fallback_topics.append({
+                    "name": cleaned_line,
+                    "subtopics": []
+                })
             if len(fallback_topics) >= 12:
                 break
-        data = {"topics": fallback_topics}
-    except GeminiRequestError as error:
-        raise HTTPException(status_code=502, detail=str(error))
-    except (json.JSONDecodeError, KeyError, TypeError, ValueError):
-        raise HTTPException(
-            status_code=502,
-            detail="Topic extraction returned invalid structured data."
-        )
+        if len(fallback_topics) >= 12:
+            break
+    data = {"topics": fallback_topics}
 
     for hierarchy in data.get("topics", []):
         parent = str(hierarchy.get("name", "")).strip()
@@ -762,30 +746,14 @@ TOPICS:
 PAST-PAPER MATERIAL:
 {"\n\n".join(material)[:30000]}
 """
-    try:
-        response = generate_text(prompt, temperature=0.1, max_tokens=2000)
-        cleaned = response.strip()
-        if cleaned.startswith("```"):
-            cleaned = cleaned.strip("`")
-            if cleaned.lower().startswith("json"):
-                cleaned = cleaned[4:].strip()
-        data = json.loads(cleaned)
-    except GeminiTemporaryUnavailable as error:
-        frequency = {}
-        combined_material = "\n".join(material).lower()
-        for topic_name in topic_names:
-            frequency[topic_name] = len(re.findall(
-                re.escape(topic_name.lower()),
-                combined_material
-            ))
-        data = {"frequency": frequency}
-    except GeminiRequestError as error:
-        raise HTTPException(status_code=502, detail=str(error))
-    except (json.JSONDecodeError, KeyError, TypeError, ValueError):
-        raise HTTPException(
-            status_code=502,
-            detail="Past-paper extraction returned invalid structured data."
-        )
+    frequency = {}
+    combined_material = "\n".join(material).lower()
+    for topic_name in topic_names:
+        frequency[topic_name] = len(re.findall(
+            re.escape(topic_name.lower()),
+            combined_material
+        ))
+    data = {"frequency": frequency}
 
     frequency = data.get("frequency", {})
     maximum = max([int(value) for value in frequency.values()] or [0])
