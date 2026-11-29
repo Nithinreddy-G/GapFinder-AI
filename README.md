@@ -1,5 +1,11 @@
 # GapFinder AI
 
+## Live deployment
+
+- Frontend: https://frontend-eosin-one-oo5uk9tg4y.vercel.app
+- Backend API: https://gapfinder-ai-api-t260.onrender.com
+- API documentation: https://gapfinder-ai-api-t260.onrender.com/docs
+
 ## Run the application
 
 Open two PowerShell terminals.
