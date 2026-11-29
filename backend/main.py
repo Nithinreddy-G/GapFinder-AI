@@ -1,4 +1,5 @@
 from datetime import date, timedelta
+import os
 import json
 
 from fastapi import FastAPI, Depends, HTTPException, Request
@@ -68,7 +69,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
-        "http://127.0.0.1:5500"
+        "http://127.0.0.1:5500",
+        *(origin.strip() for origin in os.getenv("CORS_ORIGINS", "").split(",") if origin.strip())
     ],
     allow_credentials=True,
     allow_methods=["*"],

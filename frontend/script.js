@@ -1,4 +1,10 @@
-const API = "http://127.0.0.1:8001";
+const hostname = window.location.hostname;
+const metaApi = document.querySelector('meta[name="api-base"]')?.content?.trim();
+const API = metaApi
+    ? metaApi
+    : (hostname === "localhost" || hostname === "127.0.0.1"
+        ? "http://127.0.0.1:8001"
+        : "");
 
 let userId = localStorage.getItem("user_id");
 let currentQuiz = null;
