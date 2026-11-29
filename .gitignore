@@ -1,0 +1,13 @@
+backend/.env
+.env
+.env.*
+!.env.example
+.venv/
+.venv-1/
+backend/venv/
+__pycache__/
+*.pyc
+storage/
+.vscode/
+.idea/
+*.log

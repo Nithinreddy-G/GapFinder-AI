@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GapFinder AI - Student Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>🎓 GapFinder AI</h2>
+
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('upload')">Upload Materials</button>
+    <button onclick="showSection('ask')">Ask AI</button>
+    <button onclick="showSection('quiz')">Generate Quiz</button>
+    <button onclick="showSection('gap')">Gap Report</button>
+    <button onclick="showSection('revision')">Revision Plan</button>
+    <button onclick="showSection('progress')">Progress</button>
+
+    <button onclick="logout()">Logout</button>
+</div>
+
+<div class="main">
+
+    <header>
+        <h1>Student Learning Dashboard</h1>
+        <p id="welcome">Welcome to GapFinder AI</p>
+    </header>
+
+    <!-- Login Section -->
+    <section id="login" class="card">
+        <h2>Student Login</h2>
+
+        <input type="email" id="email" placeholder="Email">
+        <input type="password" id="password" placeholder="Password">
+
+        <button onclick="login()">Login</button>
+        <p><strong>Demo:</strong> student@demo.com / demo123</p>
+
+        <p>New student? <a href="#" onclick="showRegister()">Register</a></p>
+    </section>
+
+    <!-- Registration -->
+    <section id="register" class="card hidden">
+        <h2>Student Registration</h2>
+
+        <input type="text" id="name" placeholder="Full Name">
+        <input type="email" id="regEmail" placeholder="Email">
+        <input type="password" id="regPassword" placeholder="Password">
+
+        <button onclick="register()">Register</button>
+
+        <p>Already registered? <a href="#" onclick="showLogin()">Login</a></p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="hidden">
+
+        <div class="cards">
+            <div class="card">
+                <h3>📚 Study Materials</h3>
+                <p>Upload your study documents.</p>
+            </div>
+
+            <div class="card">
+                <h3>🤖 AI Assistant</h3>
+                <p>Get answers from your study materials.</p>
+            </div>
+
+            <div class="card">
+                <h3>📝 AI Quiz</h3>
+                <p>Test your knowledge.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>About GapFinder AI</h2>
+            <p>
+                GapFinder AI is an AI-powered educational assistant
+                that helps students understand study materials,
+                generate quizzes and evaluate their performance.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Upload -->
+    <section id="upload" class="card hidden">
+
+        <h2>Upload Study Material</h2>
+
+        <label>Document Type</label>
+
+        <select id="docType">
+            <option value="syllabus">Syllabus</option>
+            <option value="notes">Notes</option>
+            <option value="past_papers">Past Papers</option>
+        </select>
+
+        <input type="file" id="document" accept=".pdf,.txt">
+
+        <button onclick="uploadDocument()">Upload Document</button>
+
+        <p id="uploadResult"></p>
+        <button onclick="loadDocuments()">Refresh Documents</button>
+        <div id="documentList"></div>
+
+    </section>
+
+    <!-- Ask AI -->
+    <section id="ask" class="card hidden">
+
+        <h2>Ask GapFinder AI</h2>
+
+        <input type="text" id="question"
+               placeholder="Ask a question from your study material">
+
+        <button onclick="askAI()">Get Answer</button>
+
+        <div id="aiAnswer"></div>
+
+    </section>
+
+    <!-- Quiz -->
+    <section id="quiz" class="card hidden">
+
+        <h2>Generate AI Quiz</h2>
+
+        <input type="text" id="topic" placeholder="Enter topic">
+
+        <input type="number" id="numQuestions"
+               value="5" min="1" max="20">
+
+        <button onclick="generateQuiz()">Generate Quiz</button>
+
+        <div id="quizQuestions"></div>
+
+        <button id="submitQuiz" class="hidden"
+                onclick="submitQuiz()">Submit Quiz</button>
+
+        <div id="quizResult"></div>
+
+    </section>
+
+    <!-- Gap Report -->
+    <section id="gap" class="card hidden">
+        <h2>Diagnostic Gap Report</h2>
+        <button onclick="loadGapReport()">Refresh Gap Report</button>
+        <div id="gapReport"></div>
+    </section>
+
+    <!-- Revision Plan -->
+    <section id="revision" class="card hidden">
+        <h2>Adaptive Revision Plan</h2>
+        <label>Days remaining</label>
+        <input type="number" id="daysRemaining" value="7" min="1" max="365">
+        <label>Hours per day</label>
+        <input type="number" id="hoursPerDay" value="2" min="0.25" max="24" step="0.25">
+        <button onclick="generateRevisionPlan()">Generate Plan</button>
+        <div id="revisionPlan"></div>
+    </section>
+
+    <!-- Progress -->
+    <section id="progress" class="card hidden">
+        <h2>Quiz Progress</h2>
+        <button onclick="loadProgress()">Refresh Progress</button>
+        <div id="progressHistory"></div>
+    </section>
+
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>

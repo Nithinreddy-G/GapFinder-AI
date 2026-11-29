@@ -1,0 +1,147 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    background: #172554;
+    padding: 25px 15px;
+    position: fixed;
+    color: white;
+}
+
+.sidebar h2 {
+    margin-bottom: 35px;
+    font-size: 22px;
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: transparent;
+    border: none;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+.sidebar button:hover {
+    background: #2563eb;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 35px;
+    width: calc(100% - 240px);
+}
+
+header {
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+}
+
+.card h2 {
+    margin-bottom: 20px;
+    color: #1e40af;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+input, select {
+    display: block;
+    width: 100%;
+    padding: 13px;
+    margin: 15px 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 15px;
+}
+
+button {
+    padding: 12px 22px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.hidden {
+    display: none;
+}
+
+#aiAnswer {
+    margin-top: 20px;
+    padding: 20px;
+    background: #eff6ff;
+    border-radius: 8px;
+    white-space: pre-wrap;
+}
+
+.quiz-question {
+    padding: 20px;
+    margin: 20px 0;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.quiz-question label {
+    display: block;
+    margin: 12px 0;
+    cursor: pointer;
+}
+
+#quizResult, #uploadResult {
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+@media(max-width: 768px) {
+    .sidebar {
+        width: 160px;
+    }
+
+    .main {
+        margin-left: 160px;
+        width: calc(100% - 160px);
+        padding: 15px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
