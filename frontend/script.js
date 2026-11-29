@@ -205,7 +205,8 @@ async function generateQuiz() {
         box.innerHTML = data.questions.map((q, index) => `
             <div class="quiz-question">
                 <h3>${index + 1}. ${escapeHTML(q.question)}</h3>
-                <p><small>Source: ${escapeHTML(q.source)} - Page ${escapeHTML(q.page)}</small></p>
+                <p><small>${escapeHTML(q.difficulty || "Medium")} |
+                    Source: ${escapeHTML(q.source)} - Page ${escapeHTML(q.page)}</small></p>
 
                 ${Object.entries(q.options).map(([key, value]) => `
                     <label>

@@ -302,6 +302,13 @@ def submit_quiz(
     for index, question in enumerate(questions):
 
         selected_answer = submission.answers.get(str(index))
+        if selected_answer is not None:
+            selected_answer = str(selected_answer).strip().upper()
+            if selected_answer not in {"A", "B", "C", "D"}:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Answer for question {index} must be A, B, C, or D"
+                )
         correct_answer = question.get("correct_answer")
 
         is_correct = (

@@ -4,7 +4,7 @@ from typing import Dict
 
 class QuizSubmission(BaseModel):
     quiz_id: int
-    user_id: int | None = None
+    user_id: int
     answers: Dict[str, str]
 
 
